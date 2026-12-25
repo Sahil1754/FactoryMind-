@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FactoryMind AI — Secure Gateway Login</title>
+  <meta name="description" content="Sign in to FactoryMind AI — AI-Based Predictive Manufacturing and Machine Health Monitoring Platform (TKIET Warananagar).">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://sahil1754.github.io/FactoryMind-/login.html">
+  <meta property="og:title" content="FactoryMind AI — Secure Gateway Login">
+  <meta property="og:description" content="Employee login portal for FactoryMind AI 3D Digital Twin & predictive maintenance console.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sahil1754.github.io/FactoryMind-/login.html">
+  <script src="demo_api.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .login-box-glow {
+      box-shadow: 0 0 60px -15px rgba(2, 132, 199, 0.3), 0 20px 40px -20px rgba(99, 102, 241, 0.4);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 cyber-grid login-glow font-sans">
+
+  <div class="max-w-md w-full bg-slate-900/90 border border-slate-800 rounded-3xl p-8 login-box-glow relative overflow-hidden backdrop-blur-xl">
+    <!-- Ambient Background Glows -->
+    <div class="absolute -top-16 -left-16 w-48 h-48 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-16 -right-16 w-48 h-48 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Header & Brand Logo -->
+    <div class="text-center space-y-3 relative z-10">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-sky-500 via-sky-600 to-indigo-600 text-white shadow-xl shadow-sky-500/30">
+        <i class="fa-solid fa-industry text-3xl"></i>
+      </div>
+      <div>
+        <h1 class="text-2xl font-black text-white tracking-tight flex items-center justify-center gap-2">
+          FactoryMind <span class="text-sky-400">AI</span>
+        </h1>
+        <p class="text-xs text-slate-400 mt-1">Autonomous Machine Health & Predictive Maintenance Platform</p>
+        <span class="inline-block mt-2 text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-sky-950 text-sky-400 border border-sky-800 font-mono font-bold">
+          SECURITY GATEWAY • ISO 13379-1
+        </span>
+      </div>
+    </div>
+
+    <!-- 1-Click Fast Role Presets (For Presentation & Viva) -->
+    <div class="mt-6 space-y-2 relative z-10">
+      <div class="flex items-center justify-between text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+        <span>Select Access Profile</span>
+        <span class="text-sky-400 font-normal"><i class="fa-solid fa-bolt text-[10px]"></i> Quick Fill</span>
+      </div>
+      
+      <div class="grid grid-cols-3 gap-2">
+        <!-- Role 1: Engineer (Default) -->
+        <button type="button" onclick="selectRole('engineer')" id="btn-role-engineer" class="role-selector-btn active p-3 rounded-xl border border-sky-500 bg-sky-950/40 text-left transition hover:border-sky-400">
+          <div class="flex items-center justify-between">
+            <i class="fa-solid fa-wrench text-sky-400 text-sm"></i>
+            <span class="text-[9px] px-1 py-0.2 rounded bg-sky-900/60 text-sky-300 font-mono font-bold">ENG</span>
+          </div>
+          <p class="text-xs font-bold text-slate-100 mt-2">Shreyas .M</p>
+          <p class="text-[9px] text-slate-400">Reliability Lead</p>
+        </button>
+
+        <!-- Role 2: Manager -->
+        <button type="button" onclick="selectRole('manager')" id="btn-role-manager" class="role-selector-btn p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-left transition hover:border-indigo-500">
+          <div class="flex items-center justify-between">
+            <i class="fa-solid fa-chart-line text-indigo-400 text-sm"></i>
+            <span class="text-[9px] px-1 py-0.2 rounded bg-indigo-900/60 text-indigo-300 font-mono font-bold">OPS</span>
+          </div>
+          <p class="text-xs font-bold text-slate-100 mt-2">Priya N.</p>
+          <p class="text-[9px] text-slate-400">Manager</p>
+        </button>
+
+        <!-- Role 3: Admin -->
+        <button type="button" onclick="selectRole('admin')" id="btn-role-admin" class="role-selector-btn p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-left transition hover:border-emerald-500">
+          <div class="flex items-center justify-between">
+            <i class="fa-solid fa-shield-halved text-emerald-400 text-sm"></i>
+            <span class="text-[9px] px-1 py-0.2 rounded bg-emerald-900/60 text-emerald-300 font-mono font-bold">ROOT</span>
+          </div>
+          <p class="text-xs font-bold text-slate-100 mt-2">Vikram P.</p>
+          <p class="text-[9px] text-slate-400">Admin</p>
+        </button>
+      </div>
+    </div>
+
+    <!-- Login Form -->
+    <form id="login-form" onsubmit="doLogin(event)" class="mt-5 space-y-3.5 relative z-10">
+      <!-- Employee / Operator Display Name Input -->
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <label class="block text-xs font-semibold text-slate-300">Employee / Operator Name</label>
+          <span class="text-[10px] text-sky-400 font-mono"><i class="fa-solid fa-id-badge"></i> Shows on Dashboard</span>
+        </div>
+        <div class="relative">
+          <i class="fa-solid fa-user-tag absolute left-3 top-3 text-slate-500 text-xs"></i>
+          <input type="text" id="input-fullname" required value="Shreyas .M" placeholder="Enter Employee Name" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500 transition">
+        </div>
+        <p class="text-[10px] text-slate-500 mt-1">This name will be displayed across the plant floor, 3D digital twin, and shift reports.</p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Floor Authorization Email</label>
+        <div class="relative">
+          <i class="fa-solid fa-envelope absolute left-3 top-3 text-slate-500 text-xs"></i>
+          <input type="email" id="input-email" required value="engineer@factorymind.io" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500 transition">
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <label class="block text-xs font-semibold text-slate-300">Security Passcode</label>
+          <button type="button" onclick="togglePasswordVisibility()" class="text-[11px] text-slate-500 hover:text-slate-300">
+            <span id="pwd-toggle-text"><i class="fa-solid fa-eye text-[10px]"></i> Show</span>
+          </button>
+        </div>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-3 top-3 text-slate-500 text-xs"></i>
+          <input type="password" id="input-password" required value="engineer123" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500 transition">
+        </div>
+      </div>
+
+      <!-- Error Box -->
+      <div id="error-alert" class="hidden text-xs text-rose-300 bg-rose-950/50 border border-rose-800/80 p-2.5 rounded-xl text-center"></div>
+
+      <!-- Action Buttons -->
+      <div class="pt-2 flex gap-3">
+        <button type="submit" id="btn-submit" class="flex-1 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-xs py-3 rounded-xl shadow-lg shadow-sky-600/30 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i>
+          <span id="btn-submit-text">Sign In to Industrial Floor</span>
+        </button>
+
+        <button type="button" onclick="quickRfidTap()" class="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl border border-slate-700 flex items-center gap-1.5 transition active:scale-[0.98]" title="Simulate physical operator RFID card swipe">
+          <i class="fa-solid fa-id-card-clip text-amber-400"></i> RFID Tap
+        </button>
+      </div>
+    </form>
+
+    <!-- Edge Gateway Status Footer -->
+    <div class="mt-6 pt-4 border-t border-slate-800/80 grid grid-cols-3 gap-2 text-center text-[10px] text-slate-400">
+      <div>
+        <span class="block text-emerald-400 font-mono font-bold">● ONLINE</span>
+        <span>MQTT Gateway (1883)</span>
+      </div>
+      <div>
+        <span class="block text-sky-400 font-mono font-bold">● READY</span>
+        <span>XGBoost Diagnostics</span>
+      </div>
+      <div>
+        <span class="block text-indigo-400 font-mono font-bold">● ACTIVE</span>
+        <span>SQLite Telemetry DB</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROLES = {
+      engineer: {
+        email: "engineer@factorymind.io",
+        password: "engineer123",
+        name: "Shreyas .M",
+        role: "ENGINEER"
+      },
+      manager: {
+        email: "manager@factorymind.io",
+        password: "manager123",
+        name: "Priya Nair",
+        role: "MANAGER"
+      },
+      admin: {
+        email: "admin@factorymind.io",
+        password: "admin123",
+        name: "Vikram Patel",
+        role: "ADMIN"
+      }
+    };
+
+    let selectedRoleKey = "engineer";
+
+    function selectRole(key) {
+      selectedRoleKey = key;
+      document.querySelectorAll(".role-selector-btn").forEach(b => {
+        b.classList.remove("border-sky-500", "bg-sky-950/40");
+        b.classList.add("border-slate-800", "bg-slate-950/60");
+      });
+
+      const activeBtn = document.getElementById(`btn-role-${key}`);
+      if (activeBtn) {
+        activeBtn.classList.remove("border-slate-800", "bg-slate-950/60");
+        activeBtn.classList.add("border-sky-500", "bg-sky-950/40");
+      }
+
+      const p = ROLES[key];
+      if (p) {
+        const nameInput = document.getElementById("input-fullname");
+        if (nameInput) nameInput.value = p.name;
+        document.getElementById("input-email").value = p.email;
+        document.getElementById("input-password").value = p.password;
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const pwd = document.getElementById("input-password");
+      const toggleText = document.getElementById("pwd-toggle-text");
+      if (pwd.type === "password") {
+        pwd.type = "text";
+        toggleText.innerHTML = '<i class="fa-solid fa-eye-slash text-[10px]"></i> Hide';
+      } else {
+        pwd.type = "password";
+        toggleText.innerHTML = '<i class="fa-solid fa-eye text-[10px]"></i> Show';
+      }
+    }
+
+    async function doLogin(e) {
+      if (e) e.preventDefault();
+      const customName = (document.getElementById("input-fullname")?.value || "").trim() || "Shreyas .M";
+      const email = document.getElementById("input-email").value.trim();
+      const password = document.getElementById("input-password").value.trim();
+      const errorAlert = document.getElementById("error-alert");
+      const submitBtnText = document.getElementById("btn-submit-text");
+      
+      errorAlert.classList.add("hidden");
+      submitBtnText.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Authenticating...';
+
+      // Determine API Host dynamically (handles both localhost, 127.0.0.1, or remote IP)
+      let apiHost = window.location.origin;
+      if (window.location.protocol === "file:") {
+        apiHost = "http://127.0.0.1:8000";
+      }
+
+      try {
+        const res = await fetch(`${apiHost}/api/v1/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, full_name: customName })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "Invalid login credentials. Please check your email and passcode.");
+        }
+
+        const data = await res.json();
+        
+        // Save user session with entered name
+        const displayName = customName || (data.user && data.user.full_name) || "Shreyas .M";
+        const sessionUser = {
+          name: displayName,
+          email: data.user ? data.user.email : email,
+          role: data.user ? data.user.role : (ROLES[selectedRoleKey]?.role || "ENGINEER"),
+          token: data.access_token
+        };
+        localStorage.setItem("factorymind_user", JSON.stringify(sessionUser));
+
+        submitBtnText.innerHTML = `<i class="fa-solid fa-check"></i> Welcome, ${displayName}!`;
+        
+        // Redirect into the Dashboard
+        setTimeout(() => {
+          window.location.href = "index.html";
+        }, 400);
+
+      } catch (err) {
+        submitBtnText.innerText = "Sign In to Industrial Floor";
+        
+        // Offline / file fallback for presentation robustness
+        if (err.message.includes("Failed to fetch") || window.location.protocol === "file:") {
+          // If server wasn't running, still allow demo entry for presentation
+          const fallbackProfile = ROLES[selectedRoleKey] || ROLES.engineer;
+          const displayName = customName || fallbackProfile.name || "Shreyas .M";
+          const sessionUser = {
+            name: displayName,
+            email: fallbackProfile.email,
+            role: fallbackProfile.role,
+            token: "demo-standalone-token"
+          };
+          localStorage.setItem("factorymind_user", JSON.stringify(sessionUser));
+          submitBtnText.innerHTML = `<i class="fa-solid fa-check"></i> Welcome, ${displayName}!`;
+          setTimeout(() => {
+            window.location.href = "index.html";
+          }, 300);
+          return;
+        }
+
+        errorAlert.innerText = err.message;
+        errorAlert.classList.remove("hidden");
+      }
+    }
+
+    function quickRfidTap() {
+      // Simulate RFID badge swipe
+      const profile = ROLES[selectedRoleKey] || ROLES.engineer;
+      const nameInput = document.getElementById("input-fullname");
+      if (nameInput) nameInput.value = profile.name;
+      document.getElementById("input-email").value = profile.email;
+      document.getElementById("input-password").value = profile.password;
+      
+      const submitBtnText = document.getElementById("btn-submit-text");
+      submitBtnText.innerHTML = `<i class="fa-solid fa-id-card"></i> RFID: ${profile.name}! Entering...`;
+      
+      setTimeout(() => {
+        doLogin();
+      }, 300);
+    }
+      
+      setTimeout(() => {
+        doLogin();
+      }, 300);
+    }
+  </script>
+</body>
+</html>
