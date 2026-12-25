@@ -1,0 +1,176 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+code, .font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.nav-tab.active {
+  background-color: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+}
+
+.nav-tab:not(.active) {
+  color: #94a3b8;
+}
+
+.nav-tab:not(.active):hover {
+  color: #f1f5f9;
+  background-color: #1e293b;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #090d16;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Cyber-Industrial Background Grid */
+.cyber-grid {
+  background-size: 32px 32px;
+  background-image: 
+    linear-gradient(to right, rgba(51, 65, 85, 0.15) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(51, 65, 85, 0.15) 1px, transparent 1px);
+}
+
+.login-glow {
+  background: radial-gradient(circle at 50% 30%, rgba(2, 132, 199, 0.18) 0%, transparent 70%);
+}
+
+/* Animated Conveyor Belt Flow */
+@keyframes conveyorFlow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.conveyor-line {
+  stroke-dasharray: 6, 6;
+  animation: conveyorFlow 1.2s linear infinite;
+}
+
+/* Digital Twin Pulse Beacon */
+@keyframes beaconPulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  70% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+.beacon-critical {
+  animation: beaconPulse 1.8s infinite;
+}
+
+/* Isometric/2.5D Machine Card Hover */
+.twin-bay {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.twin-bay:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: 0 10px 30px -10px rgba(2, 132, 199, 0.25);
+}
+
+.twin-node {
+  transition: all 0.2s ease-in-out;
+}
+.twin-node:hover {
+  transform: translateY(-3px) scale(1.02);
+}
+
+/* Heatmap Overlays */
+.thermal-glow {
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.3) 0%, transparent 75%);
+  box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
+}
+
+.vibe-glow {
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.35) 0%, transparent 75%);
+  box-shadow: 0 0 25px rgba(239, 68, 68, 0.3);
+}
+
+/* 3D Hologram Canvas Container */
+.hologram-viewport {
+  position: relative;
+  background: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  box-shadow: inset 0 0 30px rgba(2, 132, 199, 0.15), 0 0 30px -10px rgba(56, 189, 248, 0.2);
+}
+
+.hologram-grid-lines {
+  background-size: 20px 20px;
+  background-image: 
+    linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+}
+
+/* AI Copilot Message Bubbles */
+.chat-bubble-bot {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 18px 18px 18px 4px;
+}
+
+.chat-bubble-user {
+  background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+  border-radius: 18px 18px 4px 18px;
+}
+
+/* Sound Button Pulse */
+.audio-active {
+  color: #38bdf8 !important;
+  border-color: rgba(56, 189, 248, 0.5) !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+}
+
+/* Print Optimization for Shift Reports */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  header, nav, #login-overlay, #fault-modal, button, .no-print {
+    display: none !important;
+  }
+  .tab-view:not(#view-reports) {
+    display: none !important;
+  }
+  #view-reports {
+    display: block !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .print-clean {
+    border: 1px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+  .print-clean * {
+    color: #0f172a !important;
+  }
+}
