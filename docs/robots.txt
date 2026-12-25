@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sahil1754.github.io/FactoryMind-/sitemap.xml
