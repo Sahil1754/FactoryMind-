@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FactoryMind AI — Predictive Manufacturing & Machine Health Monitoring</title>
+  <meta name="description" content="FactoryMind AI is an AI-based predictive manufacturing, IIoT telemetry, and 3D Digital Twin machine health monitoring platform built by SY MCA students at TKIET Warananagar.">
+  <meta name="keywords" content="FactoryMind AI, Predictive Maintenance, Industrial IoT, Digital Twin, Three.js, Machine Learning, FastAPI, TKIET Warananagar, SY MCA Major Project">
+  <meta name="author" content="Shreyas .M, Sahil Patil — TKIET Warananagar">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://sahil1754.github.io/FactoryMind-/">
+  <meta property="og:title" content="FactoryMind AI — Predictive Manufacturing Platform">
+  <meta property="og:description" content="Live interactive 3D Digital Twin, AI/ML anomaly diagnostics, SHAP explainability, and IoT telemetry dashboard.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sahil1754.github.io/FactoryMind-/">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans cyber-grid">
+
+  <!-- ======================================================== -->
+  <!-- 1. DEDICATED LOGIN & INDUSTRIAL GATEWAY PORTAL SCREEN    -->
+  <!-- ======================================================== -->
+  <div id="login-overlay" style="display: none;" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 login-glow">
+    <div class="max-w-xl w-full bg-slate-900/90 border border-slate-800 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+      <!-- Glow ambient header -->
+      <div class="absolute -top-12 -left-12 w-44 h-44 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -top-12 -right-12 w-44 h-44 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Header & Brand -->
+      <div class="text-center space-y-3 relative z-10">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white shadow-xl shadow-sky-500/20">
+          <i class="fa-solid fa-industry text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-black text-white tracking-tight flex items-center justify-center gap-2">
+            FactoryMind <span class="text-sky-400">AI</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-950 border border-sky-800 text-sky-400 font-mono">SECURE GATEWAY</span>
+          </h1>
+          <p class="text-xs text-slate-400 mt-1">Autonomous Machine Health & Predictive Maintenance Platform</p>
+        </div>
+      </div>
+
+      <!-- Quick Role Selection Cards (For Viva & Fast Demo Access) -->
+      <div class="mt-6 space-y-2 relative z-10">
+        <div class="flex items-center justify-between text-xs text-slate-400 font-semibold mb-1">
+          <span>SELECT INDUSTRIAL ACCESS ROLE</span>
+          <span class="text-sky-400 text-[11px]"><i class="fa-solid fa-bolt text-[10px]"></i> 1-Click Auto-Fill</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <!-- Role 1: Engineer -->
+          <button onclick="selectDemoRole('engineer')" id="role-btn-engineer" class="demo-role-btn active p-3 rounded-xl border border-sky-500 bg-sky-950/40 text-left transition hover:border-sky-400">
+            <div class="flex items-center justify-between">
+              <i class="fa-solid fa-wrench text-sky-400 text-sm"></i>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-900/60 text-sky-300 font-mono">LEAD</span>
+            </div>
+            <p class="text-xs font-bold text-slate-100 mt-2">Reliability Eng</p>
+            <p class="text-[10px] text-slate-400">Shreyas .M</p>
+          </button>
+
+          <!-- Role 2: Manager -->
+          <button onclick="selectDemoRole('manager')" id="role-btn-manager" class="demo-role-btn p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-left transition hover:border-indigo-500">
+            <div class="flex items-center justify-between">
+              <i class="fa-solid fa-chart-line text-indigo-400 text-sm"></i>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-900/60 text-indigo-300 font-mono">OPS</span>
+            </div>
+            <p class="text-xs font-bold text-slate-100 mt-2">Plant Manager</p>
+            <p class="text-[10px] text-slate-400">Priya Nair</p>
+          </button>
+
+          <!-- Role 3: Admin -->
+          <button onclick="selectDemoRole('admin')" id="role-btn-admin" class="demo-role-btn p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-left transition hover:border-emerald-500">
+            <div class="flex items-center justify-between">
+              <i class="fa-solid fa-shield-halved text-emerald-400 text-sm"></i>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-900/60 text-emerald-300 font-mono">ROOT</span>
+            </div>
+            <p class="text-xs font-bold text-slate-100 mt-2">Factory Admin</p>
+            <p class="text-[10px] text-slate-400">Vikram Patel</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <form onsubmit="handleLogin(event)" class="mt-5 space-y-3 relative z-10">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Employee / Operator Name</label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3 top-3 text-slate-500 text-xs"></i>
+            <input type="text" id="login-fullname" required value="Shreyas .M" placeholder="Enter Employee Name" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Floor Authorization Email</label>
+          <div class="relative">
+            <i class="fa-solid fa-envelope absolute left-3 top-3 text-slate-500 text-xs"></i>
+            <input type="email" id="login-email" required value="engineer@factorymind.io" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Security Passcode</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3 top-3 text-slate-500 text-xs"></i>
+            <input type="password" id="login-password" required value="engineer123" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+          </div>
+        </div>
+
+        <div id="login-error-msg" class="hidden text-xs text-rose-400 bg-rose-950/40 border border-rose-900/50 p-2 rounded-lg text-center"></div>
+
+        <div class="pt-2 flex gap-3">
+          <button type="submit" class="flex-1 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-xs py-2.5 rounded-xl shadow-lg shadow-sky-600/25 flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Industrial Floor
+          </button>
+          <button type="button" onclick="bypassDemoLogin()" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl border border-slate-700 flex items-center gap-1.5 transition" title="Scan RFID badge simulation">
+            <i class="fa-solid fa-id-card-clip text-amber-400"></i> RFID Tap
+          </button>
+        </div>
+      </form>
+
+      <!-- System Telemetry Status Bar -->
+      <div class="mt-6 pt-4 border-t border-slate-800/80 grid grid-cols-3 gap-2 text-center text-[10px] text-slate-400">
+        <div>
+          <span class="block text-emerald-400 font-mono font-bold">● ONLINE</span>
+          <span>FastAPI Edge (8000)</span>
+        </div>
+        <div>
+          <span class="block text-sky-400 font-mono font-bold">● READY</span>
+          <span>XGBoost + SHAP Engine</span>
+        </div>
+        <div>
+          <span class="block text-indigo-400 font-mono font-bold">● ACTIVE</span>
+          <span>ISO-13379-1 Protocol</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 2. TOP APPLICATION HEADER & NAVIGATION                   -->
+  <!-- ======================================================== -->
+  <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 px-6 py-3.5 flex items-center justify-between sticky top-0 z-40">
+    <div class="flex items-center space-x-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
+        <i class="fa-solid fa-industry text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+          FactoryMind <span class="text-sky-400">AI</span>
+          <span class="text-[10px] uppercase px-2 py-0.5 rounded-full bg-sky-950 border border-sky-800 text-sky-400 font-semibold">IIoT Live</span>
+        </h1>
+        <p class="text-[11px] text-slate-400">Predictive Manufacturing & Machine Health Intelligence</p>
+      </div>
+    </div>
+
+    <!-- Active Navigation Tabs (Including unique Digital Twin & AI Copilot) -->
+    <nav class="hidden lg:flex items-center space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+      <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab active px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5">
+        <i class="fa-solid fa-gauge-high"></i> Dashboard
+      </button>
+      <button onclick="switchTab('digital-twin')" id="tab-digital-twin" class="nav-tab px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5">
+        <i class="fa-solid fa-cubes text-sky-400"></i> Digital Twin
+      </button>
+      <button onclick="switchTab('machines')" id="tab-machines" class="nav-tab px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5">
+        <i class="fa-solid fa-microchip"></i> Machines
+      </button>
+      <button onclick="switchTab('alerts')" id="tab-alerts" class="nav-tab px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5">
+        <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Alerts
+        <span id="alert-badge-count" class="bg-rose-500 text-white text-[10px] px-1.5 py-0.2 rounded-full font-bold ml-0.5">2</span>
+      </button>
+      <button onclick="switchTab('maintenance')" id="tab-maintenance" class="nav-tab px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5">
+        <i class="fa-solid fa-wrench"></i> Work Orders
+      </button>
+      <button onclick="switchTab('analytics')" id="tab-analytics" class="nav-tab px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5">
+        <i class="fa-solid fa-chart-pie"></i> Analytics
+      </button>
+      <button onclick="switchTab('copilot')" id="tab-copilot" class="nav-tab px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5 text-indigo-300">
+        <i class="fa-solid fa-robot text-indigo-400"></i> AI Copilot
+      </button>
+      <button onclick="switchTab('reports')" id="tab-reports" class="nav-tab px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5">
+        <i class="fa-solid fa-file-invoice"></i> Shift Report
+      </button>
+      <a href="presentation.html" class="nav-tab px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5 text-sky-300 hover:text-white" title="Open SY MCA Review-II Presentation Deck">
+        <i class="fa-solid fa-display"></i> Slides
+      </a>
+    </nav>
+
+    <!-- User / Simulator Controls -->
+    <div class="flex items-center space-x-2.5">
+      <!-- Live Edge Hardware Ingestion Ticker -->
+      <div class="hidden xl:flex items-center space-x-2.5 text-[10px] font-mono text-slate-400 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
+        <span class="flex items-center gap-1 text-emerald-400 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> 12ms</span>
+        <span class="text-slate-700">•</span>
+        <span class="text-sky-400 font-semibold">64 pkts/s</span>
+        <span class="text-slate-700">•</span>
+        <span class="text-amber-300 font-bold">PYTHON + JAVA GW</span>
+      </div>
+
+      <!-- Cyber Audio Synthesizer Toggle -->
+      <button id="btn-audio-toggle" onclick="toggleAudio()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition audio-active" title="Toggle Synthesized Industrial Audio Alerts">
+        <i class="fa-solid fa-volume-high text-sky-400"></i> <span id="audio-label" class="hidden sm:inline">SFX Active</span>
+      </button>
+
+      <button onclick="openFaultModal()" class="bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-600/40 text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-bolt"></i> Fault Injection
+      </button>
+
+      <!-- Active User Profile Chip & Dropdown Trigger -->
+      <div class="flex items-center space-x-2 pl-2 border-l border-slate-800">
+        <div onclick="openLoginOverlay()" class="flex items-center space-x-2 cursor-pointer" title="Click to Switch Role">
+          <div id="user-avatar-badge" class="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-600 to-indigo-600 border border-slate-700 flex items-center justify-center text-white text-xs font-bold shadow">
+            SM
+          </div>
+          <div class="hidden sm:block text-left text-xs">
+            <p id="user-display-name" class="font-bold text-slate-200">Shreyas .M</p>
+            <p id="user-display-role" class="text-[10px] text-sky-400 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Lead Reliability Eng
+            </p>
+          </div>
+        </div>
+        <button onclick="logout()" class="text-slate-400 hover:text-rose-400 text-xs p-1 ml-1" title="Log Out"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- 3. MAIN DASHBOARD CONTENT AREA                           -->
+  <!-- ======================================================== -->
+  <main class="flex-1 p-6 max-w-7xl mx-auto w-full">
+
+    <!-- TAB 1: EXECUTIVE DASHBOARD -->
+    <div id="view-dashboard" class="tab-view space-y-6">
+      <!-- Active Operator Welcome Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-sky-950/40 to-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow shadow-sky-500/20" id="welcome-avatar-icon">
+            SM
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              Welcome back, <span id="welcome-username" class="text-sky-400 font-extrabold">Shreyas .M</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 font-mono font-medium">Active Shift</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Real-time autonomous machine prognostics and cyber-physical telemetry gateway</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-slate-400">Logged in as:</span>
+          <span id="welcome-user-role-badge" class="px-2.5 py-1 rounded-lg bg-sky-900/40 border border-sky-700 text-sky-300 font-bold font-mono text-[11px]">
+            LEAD RELIABILITY ENG
+          </span>
+        </div>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Plant Health Arc -->
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex flex-col justify-between">
+          <div class="flex justify-between items-start">
+            <span class="text-xs uppercase font-semibold text-slate-400">Factory Health Index</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 font-medium">Live Telemetry</span>
+          </div>
+          <div class="my-3 flex items-baseline gap-2">
+            <span id="kpi-plant-health" class="text-4xl font-extrabold text-sky-400">82.4%</span>
+            <span class="text-xs text-slate-400">Operational Index</span>
+          </div>
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div id="kpi-plant-bar" class="bg-gradient-to-r from-sky-400 to-emerald-400 h-full rounded-full transition-all duration-700" style="width: 82%;"></div>
+          </div>
+        </div>
+
+        <!-- Machines State Counts -->
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+          <span class="text-xs uppercase font-semibold text-slate-400">Fleet Status</span>
+          <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+            <div class="bg-slate-950 p-2 rounded-xl border border-slate-800/80">
+              <span id="kpi-healthy-count" class="text-xl font-bold text-emerald-400">4</span>
+              <p class="text-[10px] text-slate-400 mt-0.5">Healthy</p>
+            </div>
+            <div class="bg-slate-950 p-2 rounded-xl border border-slate-800/80">
+              <span id="kpi-warning-count" class="text-xl font-bold text-amber-400">1</span>
+              <p class="text-[10px] text-slate-400 mt-0.5">Warning</p>
+            </div>
+            <div class="bg-slate-950 p-2 rounded-xl border border-slate-800/80">
+              <span id="kpi-critical-count" class="text-xl font-bold text-rose-400">1</span>
+              <p class="text-[10px] text-slate-400 mt-0.5">Critical</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Alerts -->
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex flex-col justify-between">
+          <div class="flex justify-between items-start">
+            <span class="text-xs uppercase font-semibold text-slate-400">Active Anomalies</span>
+            <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+          </div>
+          <div class="my-2">
+            <span id="kpi-active-alerts" class="text-3xl font-extrabold text-amber-400">2</span>
+            <p class="text-xs text-slate-400 mt-1">Requiring immediate engineering sign-off</p>
+          </div>
+          <button onclick="switchTab('alerts')" class="text-xs text-sky-400 hover:text-sky-300 font-medium flex items-center gap-1">Review alerts <i class="fa-solid fa-arrow-right text-[10px]"></i></button>
+        </div>
+
+        <!-- Open Work Orders -->
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex flex-col justify-between">
+          <div class="flex justify-between items-start">
+            <span class="text-xs uppercase font-semibold text-slate-400">Maintenance Queue</span>
+            <i class="fa-solid fa-wrench text-indigo-400"></i>
+          </div>
+          <div class="my-2">
+            <span id="kpi-work-orders" class="text-3xl font-extrabold text-indigo-400">2</span>
+            <p class="text-xs text-slate-400 mt-1">Pending technician dispatch</p>
+          </div>
+          <button onclick="switchTab('maintenance')" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1">Open tickets <i class="fa-solid fa-arrow-right text-[10px]"></i></button>
+        </div>
+      </div>
+
+      <!-- Live Attention Ticker -->
+      <div class="bg-gradient-to-r from-rose-950/40 via-amber-950/20 to-slate-900 border border-rose-900/40 p-4 rounded-2xl flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <span class="flex h-3 w-3 relative">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-rose-500"></span>
+          </span>
+          <p class="text-sm text-slate-200">
+            <span class="font-bold text-rose-400">ATTENTION:</span> Motor-003 vibration spiked to critical limit. Spindle bearing degradation suspected on CNC-002.
+          </p>
+        </div>
+        <button onclick="viewMachineDetail('CNC-002')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 font-semibold transition">
+          Inspect Machine
+        </button>
+      </div>
+
+      <!-- Priority Attention Cards & Telemetry Snapshot -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Attention Machines Column -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-sm uppercase font-bold text-slate-300 tracking-wider">Priority Machines Needing Attention</h2>
+            <button onclick="switchTab('machines')" class="text-xs text-sky-400 hover:underline">View All Fleet</button>
+          </div>
+          <div id="attention-machines-list" class="space-y-3">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Quick AI Diagnostic Mini-Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm uppercase font-bold text-slate-300 tracking-wider">XAI Diagnostic Summary</h2>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-sky-950 border border-sky-800 text-sky-400 font-mono">SHAP Tree</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">Highest weighted contributor to current plant risk:</p>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300 font-medium">Bearing Mechanical Vibration</span>
+                  <span class="text-rose-400 font-bold">+44% Impact</span>
+                </div>
+                <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
+                  <div class="bg-rose-500 h-full rounded-full" style="width: 44%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300 font-medium">Temperature Baseline Drift</span>
+                  <span class="text-amber-400 font-bold">+28% Impact</span>
+                </div>
+                <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
+                  <div class="bg-amber-500 h-full rounded-full" style="width: 28%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300 font-medium">Duty Cycle Operating Hours</span>
+                  <span class="text-sky-400 font-bold">+16% Impact</span>
+                </div>
+                <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
+                  <div class="bg-sky-500 h-full rounded-full" style="width: 16%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Chat with Plant Copilot</span>
+            <button onclick="switchTab('copilot')" class="text-xs bg-indigo-600/30 text-indigo-300 border border-indigo-600/50 px-2.5 py-1 rounded-lg font-semibold hover:bg-indigo-600/50">
+              Ask AI <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 2: UNIQUE 2.5D DIGITAL TWIN FACTORY FLOOR MAP        -->
+    <!-- ======================================================== -->
+    <div id="view-digital-twin" class="tab-view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-cubes text-sky-400"></i>
+            Digital Twin: 2.5D Industrial Floor & 3D WebGL Hologram
+          </h2>
+          <p class="text-xs text-slate-400">Spatial telemetry mapping, 3D interactive machine inspection, and conveyor logistics flow</p>
+        </div>
+
+        <div class="flex items-center flex-wrap gap-2">
+          <!-- View Mode Toggle: 2.5D Schematic vs 3D Hologram -->
+          <div class="flex items-center space-x-1 bg-slate-900 border border-slate-800 p-1 rounded-xl text-xs">
+            <button onclick="setTwinMode('2d')" id="twin-mode-btn-2d" class="px-2.5 py-1 rounded-lg font-bold bg-sky-600 text-white flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-map"></i> 2.5D Floor
+            </button>
+            <button onclick="setTwinMode('3d')" id="twin-mode-btn-3d" class="px-2.5 py-1 rounded-lg font-bold text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-cube text-sky-400"></i> 3D Hologram
+            </button>
+          </div>
+
+          <!-- Heatmap / Layer Controls -->
+          <div class="flex items-center space-x-1.5 bg-slate-900 border border-slate-800 p-1 rounded-xl text-xs">
+            <button onclick="setTwinLayer('health')" id="layer-btn-health" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-800 text-white">Health</button>
+            <button onclick="setTwinLayer('thermal')" id="layer-btn-thermal" class="px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-slate-200">Thermal</button>
+            <button onclick="setTwinLayer('vibration')" id="layer-btn-vibration" class="px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-slate-200">Vibration</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Factory Floor Interactive Grid (5 Bays + Conveyor Lines) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Floor Map Canvas Container -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-3xl p-6 relative overflow-hidden">
+          <div class="flex justify-between items-center mb-4 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="font-mono text-slate-300">FACILITY: BAY A-E • LEVEL 01</span>
+            </div>
+            <div class="flex items-center gap-4 text-[11px] text-slate-400">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Nominal</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Degrading</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Critical</span>
+            </div>
+          </div>
+
+          <!-- Interactive Floor Schematic SVG with Conveyors & Machine Nodes -->
+          <div id="twin-2d-view" class="relative bg-slate-950/80 border border-slate-800/80 rounded-2xl p-6 min-h-[460px]">
+            <!-- Animated Conveyor Belt SVG Lines -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Conveyor from Bay 1 to Bay 5 -->
+              <path d="M 120 110 L 450 110 L 450 350 L 250 350" fill="none" stroke="#0284c7" stroke-width="2" class="conveyor-line opacity-60" />
+              <!-- Power / Cooling Feed from Bay 2 to Bay 1 -->
+              <path d="M 450 200 L 250 200" fill="none" stroke="#6366f1" stroke-width="2" class="conveyor-line opacity-50" />
+            </svg>
+
+            <!-- 5 Industrial Bays Layout -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+              
+              <!-- BAY 1: PRECISION MACHINING (CNC-001 & CNC-002) -->
+              <div class="twin-bay bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                <div class="flex justify-between items-center mb-3">
+                  <span class="text-[11px] font-bold text-sky-400 uppercase tracking-wider"><i class="fa-solid fa-arrows-to-dot mr-1"></i> Bay 1: Machining Line A</span>
+                  <span class="text-[10px] text-slate-400">2 Assets</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <!-- CNC-001 Node -->
+                  <div onclick="selectTwinMachine('CNC-001')" id="twin-node-CNC-001" class="twin-node bg-slate-950 p-3 rounded-xl border border-emerald-900/40 hover:border-emerald-500 cursor-pointer transition">
+                    <div class="flex justify-between items-start">
+                      <span class="text-xs font-mono font-bold text-white">CNC-001</span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">5-Axis Milling</p>
+                    <div class="mt-3 flex justify-between items-end">
+                      <span class="text-xs font-bold text-emerald-400">89.7%</span>
+                      <span class="text-[10px] text-slate-500">64°C • 0.32g</span>
+                    </div>
+                  </div>
+
+                  <!-- CNC-002 Node -->
+                  <div onclick="selectTwinMachine('CNC-002')" id="twin-node-CNC-002" class="twin-node bg-slate-950 p-3 rounded-xl border border-amber-600/50 hover:border-amber-400 cursor-pointer transition">
+                    <div class="flex justify-between items-start">
+                      <span class="text-xs font-mono font-bold text-white">CNC-002</span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+                    </div>
+                    <p class="text-[11px] text-amber-300/80 mt-1">Lathe Spindle Wear</p>
+                    <div class="mt-3 flex justify-between items-end">
+                      <span class="text-xs font-bold text-amber-400">68.0%</span>
+                      <span class="text-[10px] text-amber-300">79°C • 0.82g</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BAY 2: THERMAL UTILITIES & COOLING (Motor-003) -->
+              <div class="twin-bay bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                <div class="flex justify-between items-center mb-3">
+                  <span class="text-[11px] font-bold text-indigo-400 uppercase tracking-wider"><i class="fa-solid fa-fan mr-1"></i> Bay 2: Drive & Cooling Plant</span>
+                  <span class="text-[10px] text-rose-400 font-bold">ALARM ACTIVE</span>
+                </div>
+                <!-- Motor-003 Node -->
+                <div onclick="selectTwinMachine('Motor-003')" id="twin-node-Motor-003" class="twin-node bg-slate-950 p-3.5 rounded-xl border border-rose-600/70 hover:border-rose-400 cursor-pointer transition relative overflow-hidden">
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <span class="text-xs font-mono font-bold text-white">Motor-003</span>
+                      <p class="text-[11px] text-rose-300 mt-0.5">Primary Induction Drive</p>
+                    </div>
+                    <span class="w-3 h-3 rounded-full bg-rose-500 beacon-critical"></span>
+                  </div>
+                  <div class="mt-4 flex justify-between items-end">
+                    <div>
+                      <span class="text-[10px] text-slate-500 uppercase">Prognostic Health</span>
+                      <p class="text-sm font-black text-rose-400">11.8% CRITICAL</p>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-[10px] text-rose-400 font-bold">Vibration: 1.65g</span>
+                      <p class="text-[10px] text-slate-400">Temp: 89.2°C</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BAY 3: HIGH-PRESSURE HYDRAULICS (Pump-004) -->
+              <div class="twin-bay bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                <div class="flex justify-between items-center mb-3">
+                  <span class="text-[11px] font-bold text-sky-400 uppercase tracking-wider"><i class="fa-solid fa-water mr-1"></i> Bay 3: Hydraulics Bay</span>
+                  <span class="text-[10px] text-emerald-400 font-medium">Nominal</span>
+                </div>
+                <div onclick="selectTwinMachine('Pump-004')" id="twin-node-Pump-004" class="twin-node bg-slate-950 p-3 rounded-xl border border-emerald-900/40 hover:border-emerald-500 cursor-pointer transition">
+                  <div class="flex justify-between items-start">
+                    <span class="text-xs font-mono font-bold text-white">Pump-004</span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-1">High-Pressure Hydraulic Unit</p>
+                  <div class="mt-3 flex justify-between items-end">
+                    <span class="text-xs font-bold text-emerald-400">89.0%</span>
+                    <span class="text-[10px] text-slate-500">59°C • 0.29g</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BAY 4 & 5: PNEUMATICS & ROBOTICS -->
+              <div class="twin-bay bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                <div class="flex justify-between items-center mb-3">
+                  <span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider"><i class="fa-solid fa-robot mr-1"></i> Bay 4 & 5: Utilities & Robotics</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div onclick="selectTwinMachine('Compressor-01')" id="twin-node-Compressor-01" class="twin-node bg-slate-950 p-3 rounded-xl border border-emerald-900/40 hover:border-emerald-500 cursor-pointer transition">
+                    <div class="flex justify-between items-start">
+                      <span class="text-xs font-mono font-bold text-white">Compressor-01</span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-1">Rotary Screw</p>
+                    <div class="mt-2 text-xs font-bold text-emerald-400">86.5%</div>
+                  </div>
+                  <div onclick="selectTwinMachine('Robot-06')" id="twin-node-Robot-06" class="twin-node bg-slate-950 p-3 rounded-xl border border-emerald-900/40 hover:border-emerald-500 cursor-pointer transition">
+                    <div class="flex justify-between items-start">
+                      <span class="text-xs font-mono font-bold text-white">Robot-06</span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-1">6-Axis Assembly</p>
+                    <div class="mt-2 text-xs font-bold text-emerald-400">92.0%</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Interactive 3D WebGL Machine Hologram Viewport -->
+          <div id="twin-3d-view" class="hidden relative bg-slate-950/90 border border-slate-800 rounded-2xl p-4 min-h-[460px] flex-col">
+            <div class="flex items-center justify-between mb-3 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="text-sky-400 font-bold font-mono uppercase"><i class="fa-solid fa-cube mr-1"></i> 3D Hologram Inspection: <span id="three-model-label" class="text-white">CNC Lathe Spindle</span></span>
+              </div>
+              <div class="text-[10px] text-slate-400">
+                <i class="fa-solid fa-arrows-spin text-sky-400"></i> Drag mouse to rotate • Scroll to zoom
+              </div>
+            </div>
+            
+            <!-- Three.js Canvas Container -->
+            <div id="threejs-canvas-wrapper" class="hologram-viewport w-full h-[370px] rounded-xl relative overflow-hidden flex items-center justify-center">
+              <div class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur border border-sky-500/40 px-3 py-1.5 rounded-lg text-[10px] text-sky-300 pointer-events-none z-10 font-mono">
+                ● 3D SENSORS: 3 ACTIVE HOTSPOTS
+              </div>
+              <div class="absolute bottom-3 right-3 bg-slate-950/80 backdrop-blur border border-slate-800 px-3 py-1.5 rounded-lg text-[10px] text-slate-400 pointer-events-none z-10 font-mono">
+                ENGINE: WebGL Three.js • 60 FPS
+              </div>
+            </div>
+
+            <!-- 3D Hotspot quick select pills -->
+            <div class="mt-3 flex items-center justify-between text-xs">
+              <span class="text-slate-400 text-[11px] font-medium">Inspect Sensor Hotspot:</span>
+              <div class="flex gap-2">
+                <button onclick="focusHotspot('bearing')" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-rose-300 rounded-lg text-[11px] font-mono">
+                  📍 Spindle Bearing
+                </button>
+                <button onclick="focusHotspot('thermal')" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 rounded-lg text-[11px] font-mono">
+                  📍 Thermal Casing
+                </button>
+                <button onclick="focusHotspot('motor')" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 rounded-lg text-[11px] font-mono">
+                  📍 Inverter Drive
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIGITAL TWIN HEADS-UP DISPLAY (HUD) DRAWER -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+              <div>
+                <span class="text-[10px] uppercase font-bold text-sky-400 font-mono tracking-widest">DIGITAL TWIN HUD</span>
+                <h3 id="hud-machine-code" class="text-xl font-black text-white">CNC-002</h3>
+                <p id="hud-machine-name" class="text-xs text-slate-400">CNC Lathe Turning Center</p>
+              </div>
+              <span id="hud-machine-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-950 text-amber-400 border border-amber-800">WARNING</span>
+            </div>
+
+            <!-- Health Metric Radial Gauge Representation -->
+            <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800/80 mb-4 text-center">
+              <span class="text-[10px] uppercase text-slate-500 font-semibold">Prognostic Health Index</span>
+              <div class="my-2">
+                <span id="hud-health-score" class="text-4xl font-black text-amber-400">68%</span>
+                <p id="hud-pred-issue" class="text-xs text-slate-300 font-medium mt-1">Spindle Bearing Degradation</p>
+              </div>
+              <div class="flex justify-between items-center text-[11px] text-slate-400 px-2 pt-2 border-t border-slate-900">
+                <span>RUL Remaining:</span>
+                <span id="hud-rul-hours" class="font-bold text-slate-100">42 Hours</span>
+              </div>
+            </div>
+
+            <!-- Live Multi-Sensor Telemetry Readouts -->
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between p-2.5 bg-slate-950 rounded-xl border border-slate-800/60">
+                <span class="text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-temperature-half text-amber-400"></i> Temperature</span>
+                <span id="hud-temp" class="font-bold text-slate-100 font-mono">79.4 °C</span>
+              </div>
+              <div class="flex justify-between p-2.5 bg-slate-950 rounded-xl border border-slate-800/60">
+                <span class="text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-wave-square text-rose-400"></i> Vibration RMS</span>
+                <span id="hud-vib" class="font-bold text-slate-100 font-mono">0.82 g</span>
+              </div>
+              <div class="flex justify-between p-2.5 bg-slate-950 rounded-xl border border-slate-800/60">
+                <span class="text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-bolt text-sky-400"></i> Current Draw</span>
+                <span id="hud-curr" class="font-bold text-slate-100 font-mono">9.2 A</span>
+              </div>
+              <div class="flex justify-between p-2.5 bg-slate-950 rounded-xl border border-slate-800/60">
+                <span class="text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-gauge text-emerald-400"></i> Spindle RPM</span>
+                <span id="hud-rpm" class="font-bold text-slate-100 font-mono">1,435 RPM</span>
+              </div>
+            </div>
+
+            <!-- Live FFT Vibration Harmonic Spectrogram -->
+            <div class="mt-3 pt-3 border-t border-slate-800/80">
+              <div class="flex justify-between items-center text-[10px] text-slate-400 mb-1.5 font-mono uppercase">
+                <span class="text-sky-400 font-bold flex items-center gap-1"><i class="fa-solid fa-wave-square"></i> Live FFT Harmonics</span>
+                <span id="hud-fft-label" class="text-amber-400 font-bold">2X Harmonic Spike (48Hz)</span>
+              </div>
+              <canvas id="hudFftCanvas" width="280" height="55" class="w-full h-14 rounded-xl bg-slate-950 border border-slate-800/80"></canvas>
+              <div class="flex justify-between text-[9px] text-slate-500 font-mono mt-1">
+                <span>0Hz</span>
+                <span>1X (24Hz)</span>
+                <span>2X (48Hz)</span>
+                <span>3X (72Hz)</span>
+                <span>BPFO (184Hz)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-800 mt-4 space-y-2">
+            <button onclick="viewMachineDetail(currentSelectedMachine)" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-microscope"></i> Open Full Diagnostics & XAI
+            </button>
+            <button onclick="askCopilotAboutMachine(currentSelectedMachine)" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-robot text-indigo-400"></i> Ask AI Assistant About This Asset
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 3: MACHINES EXPLORER                                 -->
+    <!-- ======================================================== -->
+    <div id="view-machines" class="tab-view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-white">Machine Fleet Telemetry</h2>
+          <p class="text-xs text-slate-400">Real-time status, baseline envelopes and prognostic health scores</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button onclick="filterMachines('ALL')" class="machine-filter active px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700">All</button>
+          <button onclick="filterMachines('HEALTHY')" class="machine-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-950 text-slate-400 hover:text-slate-200">Healthy</button>
+          <button onclick="filterMachines('WARNING')" class="machine-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-950 text-slate-400 hover:text-slate-200">Warning</button>
+          <button onclick="filterMachines('CRITICAL')" class="machine-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-950 text-slate-400 hover:text-slate-200">Critical</button>
+        </div>
+      </div>
+
+      <div id="machines-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Dynamically populated with machine cards -->
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 4: ALERTS CENTER                                     -->
+    <!-- ======================================================== -->
+    <div id="view-alerts" class="tab-view hidden space-y-6">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-xl font-bold text-white">Industrial Health Alerts</h2>
+          <p class="text-xs text-slate-400">Automated multi-sensor threshold and machine learning anomaly triggers</p>
+        </div>
+      </div>
+
+      <div id="alerts-list" class="space-y-3">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 5: WORK ORDERS / MAINTENANCE                         -->
+    <!-- ======================================================== -->
+    <div id="view-maintenance" class="tab-view hidden space-y-6">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-xl font-bold text-white">Maintenance Work Orders</h2>
+          <p class="text-xs text-slate-400">Prognostics-to-maintenance lifecycle tracking and technician dispatch</p>
+        </div>
+        <button onclick="promptNewWorkOrder()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-4 py-2 rounded-xl font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-plus"></i> New Work Order
+        </button>
+      </div>
+
+      <div id="maintenance-list" class="space-y-3">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 6: ANALYTICS                                         -->
+    <!-- ======================================================== -->
+    <div id="view-analytics" class="tab-view hidden space-y-6">
+      <div>
+        <h2 class="text-xl font-bold text-white">Factory Prognostic Analytics</h2>
+        <p class="text-xs text-slate-400">Reliability engineering metrics, MTBF trends and model performance</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+          <span class="text-xs uppercase text-slate-400 font-semibold">Mean Time Between Failures</span>
+          <p class="text-3xl font-extrabold text-sky-400 mt-2">348.5 hrs</p>
+          <span class="text-xs text-emerald-400">▲ +14.2% improvement</span>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+          <span class="text-xs uppercase text-slate-400 font-semibold">Mean Time To Repair (MTTR)</span>
+          <p class="text-3xl font-extrabold text-emerald-400 mt-2">3.8 hrs</p>
+          <span class="text-xs text-slate-400">Average technician turn-around</span>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+          <span class="text-xs uppercase text-slate-400 font-semibold">Prevented Downtime</span>
+          <p class="text-3xl font-extrabold text-indigo-400 mt-2">42.0 hrs</p>
+          <span class="text-xs text-indigo-300">Through early ML detection</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+          <h3 class="text-sm uppercase font-bold text-slate-300 mb-4">Fault Categories Distribution</h3>
+          <div class="h-64">
+            <canvas id="faultDistChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4">
+          <h3 class="text-sm uppercase font-bold text-slate-300">Model Validation Metrics</h3>
+          <div class="space-y-3 pt-2 text-xs">
+            <div class="flex justify-between pb-2 border-b border-slate-800">
+              <span class="text-slate-400">Anomaly Detection True Positive Rate</span>
+              <span class="text-emerald-400 font-mono font-bold">92.4%</span>
+            </div>
+            <div class="flex justify-between pb-2 border-b border-slate-800">
+              <span class="text-slate-400">False Alarm Rate</span>
+              <span class="text-slate-200 font-mono font-bold">4.8%</span>
+            </div>
+            <div class="flex justify-between pb-2 border-b border-slate-800">
+              <span class="text-slate-400">Failure Classifier F1-Score</span>
+              <span class="text-sky-400 font-mono font-bold">0.912</span>
+            </div>
+            <div class="flex justify-between pb-2 border-b border-slate-800">
+              <span class="text-slate-400">ROC-AUC Score</span>
+              <span class="text-indigo-400 font-mono font-bold">0.961</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 7: UNIQUE AI COPILOT ASSISTANT (CONVERSATIONAL AI)   -->
+    <!-- ======================================================== -->
+    <div id="view-copilot" class="tab-view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-robot text-indigo-400"></i>
+            FactoryMind AI Plant Copilot
+          </h2>
+          <p class="text-xs text-slate-400">Conversational diagnostics assistant with real-time database grounding & SHAP attribution</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-950 border border-indigo-800 text-indigo-300 font-mono">
+            <i class="fa-solid fa-brain"></i> Multi-Sensor Grounded
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Suggested Questions Column -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
+          <h3 class="text-xs uppercase font-bold text-slate-400 tracking-wider">Suggested Engineering Queries</h3>
+          <div class="space-y-2 text-xs">
+            <button onclick="sendCopilotQuery('Which machines need urgent attention today?')" class="w-full text-left p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500 transition text-slate-200">
+              <p class="font-semibold text-sky-400 mb-0.5">🚨 Priority Hazards</p>
+              Which machines need urgent attention today?
+            </button>
+            <button onclick="sendCopilotQuery('Why is Motor-003 flagged as CRITICAL?')" class="w-full text-left p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500 transition text-slate-200">
+              <p class="font-semibold text-rose-400 mb-0.5">🔍 Root-Cause Diagnosis</p>
+              Why is Motor-003 flagged as CRITICAL?
+            </button>
+            <button onclick="sendCopilotQuery('Explain CNC-002 bearing wear and estimated RUL')" class="w-full text-left p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500 transition text-slate-200">
+              <p class="font-semibold text-amber-400 mb-0.5">⏳ Remaining Useful Life</p>
+              Explain CNC-002 bearing wear & RUL
+            </button>
+            <button onclick="sendCopilotQuery('Summarize overall factory health and MTBF')" class="w-full text-left p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500 transition text-slate-200">
+              <p class="font-semibold text-emerald-400 mb-0.5">📊 Plant Reliability</p>
+              Summarize overall factory health & MTBF
+            </button>
+          </div>
+          <div class="p-3 bg-slate-950/60 rounded-xl border border-slate-800 text-[11px] text-slate-400">
+            <i class="fa-solid fa-circle-info text-sky-400 mr-1"></i>
+            Responses synthesize real database telemetry, anomaly scores, and prescriptive maintenance guidelines.
+          </div>
+        </div>
+
+        <!-- Chat Conversation Area -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col justify-between h-[560px]">
+          <!-- Message Feed -->
+          <div id="copilot-chat-feed" class="flex-1 overflow-y-auto space-y-4 pr-2">
+            <!-- Initial Bot Welcome -->
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0 text-xs shadow">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <div class="chat-bubble-bot p-4 text-xs text-slate-200 leading-relaxed max-w-xl">
+                <p class="font-bold text-sky-400 mb-1">FactoryMind AI Assistant Online</p>
+                <p>Hello! I am connected to your live factory floor telemetry and predictive ML diagnostic models. Ask me anything about machine conditions, vibration anomalies, or maintenance scheduling.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input Controls -->
+          <form onsubmit="handleCopilotSubmit(event)" class="mt-4 pt-3 border-t border-slate-800 flex gap-2">
+            <input type="text" id="copilot-input" placeholder="Ask AI Copilot about any machine, anomaly or reliability metric..." class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition">
+              <span>Send</span> <i class="fa-solid fa-paper-plane text-[10px]"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 8: UNIQUE EXECUTIVE SHIFT & COMPLIANCE REPORT        -->
+    <!-- ======================================================== -->
+    <div id="view-reports" class="tab-view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-file-invoice text-emerald-400"></i>
+            Executive Shift & Compliance Report
+          </h2>
+          <p class="text-xs text-slate-400">Standardized condition monitoring log conforming to ISO 13379-1 predictive maintenance</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3.5 py-2 rounded-xl font-semibold flex items-center gap-2 transition">
+            <i class="fa-solid fa-print"></i> Print / PDF Export
+          </button>
+          <button onclick="exportReportJSON()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3.5 py-2 rounded-xl font-semibold flex items-center gap-2 transition">
+            <i class="fa-solid fa-download"></i> Export JSON Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Report Sheet -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 space-y-6 print-clean">
+        <!-- Report Document Header -->
+        <div class="flex justify-between items-start border-b border-slate-800 pb-5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-sky-400">DOCUMENT ID: FM-REP-2026-X1</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-bold">ISO 13379-1</span>
+            </div>
+            <h3 class="text-2xl font-black text-white mt-1">Shift Maintenance & Prognostic Assessment</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Facility: Advanced Manufacturing Center • Plant Floor Bays A through E</p>
+          </div>
+          <div class="text-right text-xs text-slate-400">
+            <p><strong>Generated:</strong> <span id="report-timestamp">--</span></p>
+            <p><strong>Shift Officer:</strong> <span id="report-shift-officer">Shreyas .M (Reliability Eng)</span></p>
+            <p><strong>Status:</strong> <span class="text-amber-400 font-bold">ATTENTION REQUIRED</span></p>
+          </div>
+        </div>
+
+        <!-- KPI Metrics Grid -->
+        <div class="grid grid-cols-4 gap-4 text-center">
+          <div class="p-3 bg-slate-950 rounded-xl border border-slate-800/80">
+            <span class="text-[10px] uppercase text-slate-400">Overall Plant Health</span>
+            <p id="report-plant-health" class="text-2xl font-extrabold text-sky-400 mt-1">82.4%</p>
+          </div>
+          <div class="p-3 bg-slate-950 rounded-xl border border-slate-800/80">
+            <span class="text-[10px] uppercase text-slate-400">Machines Monitored</span>
+            <p class="text-2xl font-extrabold text-slate-100 mt-1">6 Assets</p>
+          </div>
+          <div class="p-3 bg-slate-950 rounded-xl border border-slate-800/80">
+            <span class="text-[10px] uppercase text-slate-400">Unresolved Anomalies</span>
+            <p id="report-unresolved-alerts" class="text-2xl font-extrabold text-rose-400 mt-1">2 Alerts</p>
+          </div>
+          <div class="p-3 bg-slate-950 rounded-xl border border-slate-800/80">
+            <span class="text-[10px] uppercase text-slate-400">Avoided Downtime</span>
+            <p class="text-2xl font-extrabold text-emerald-400 mt-1">42.0 Hours</p>
+          </div>
+        </div>
+
+        <!-- Fleet Health Table -->
+        <div>
+          <h4 class="text-xs uppercase font-bold text-slate-300 tracking-wider mb-3">Asset Condition & Prognostics Matrix</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-800">
+              <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
+                <tr>
+                  <th class="p-3 border-b border-slate-800">Machine Code</th>
+                  <th class="p-3 border-b border-slate-800">Asset Name</th>
+                  <th class="p-3 border-b border-slate-800">Department</th>
+                  <th class="p-3 border-b border-slate-800">Health Index</th>
+                  <th class="p-3 border-b border-slate-800">AI Diagnostic Classification</th>
+                  <th class="p-3 border-b border-slate-800">Est. RUL</th>
+                  <th class="p-3 border-b border-slate-800">Status</th>
+                </tr>
+              </thead>
+              <tbody id="report-fleet-tbody" class="divide-y divide-slate-800">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Engineering Sign-off Box -->
+        <div class="border-t border-slate-800 pt-6 grid grid-cols-2 gap-8 text-xs text-slate-400">
+          <div>
+            <p class="font-bold text-slate-200">ISO 13379-1 Condition Monitoring Certification</p>
+            <p class="mt-1 text-[11px] leading-relaxed">This record certifies continuous autonomous feature extraction, telemetry deviation logging, and multi-class machine degradation scoring according to industrial reliability standards.</p>
+          </div>
+          <div class="flex justify-end gap-6 text-right">
+            <div>
+              <p class="text-[11px]">Authorized Lead Engineer:</p>
+              <div class="h-10 border-b border-slate-700 w-44 mt-2"></div>
+              <p id="report-sign-officer" class="text-[10px] text-slate-500 mt-1">Shreyas .M • Senior Reliability</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- 4. MODALS (MACHINE DETAIL & FAULT INJECTION)             -->
+  <!-- ======================================================== -->
+  <!-- MACHINE DETAIL MODAL -->
+  <div id="machine-detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+      <div class="flex justify-between items-start border-b border-slate-800 pb-4">
+        <div>
+          <div class="flex items-center gap-3">
+            <h2 id="modal-machine-name" class="text-xl font-bold text-white">CNC-002 Lathe</h2>
+            <span id="modal-machine-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-950 text-amber-400 border border-amber-800">WARNING</span>
+          </div>
+          <p id="modal-machine-sub" class="text-xs text-slate-400 mt-1">Production Bay A • 4,820 Operating Hours</p>
+        </div>
+        <button onclick="closeMachineDetail()" class="text-slate-400 hover:text-white text-xl p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Metric Stat Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+          <span class="text-[10px] uppercase text-slate-500 font-semibold">Temperature</span>
+          <p id="modal-temp" class="text-lg font-bold text-slate-100 mt-1">79.4 °C</p>
+          <span class="text-[10px] text-amber-400">▲ +14.4°C over base</span>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+          <span class="text-[10px] uppercase text-slate-500 font-semibold">Vibration RMS</span>
+          <p id="modal-vib" class="text-lg font-bold text-slate-100 mt-1">0.82 g</p>
+          <span class="text-[10px] text-rose-400">▲ Critical limit 0.80g</span>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+          <span class="text-[10px] uppercase text-slate-500 font-semibold">Current</span>
+          <p id="modal-curr" class="text-lg font-bold text-slate-100 mt-1">9.2 A</p>
+          <span class="text-[10px] text-emerald-400">Normal load</span>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+          <span class="text-[10px] uppercase text-slate-500 font-semibold">Spindle RPM</span>
+          <p id="modal-rpm" class="text-lg font-bold text-slate-100 mt-1">1,435 RPM</p>
+          <span class="text-[10px] text-slate-400">Baseline 1,450</span>
+        </div>
+      </div>
+
+      <!-- Telemetry Graph -->
+      <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-xs uppercase font-bold text-slate-400">Telemetry History (Vibration & Temperature)</h3>
+          <span class="text-[10px] text-slate-500">Live Streaming</span>
+        </div>
+        <div class="h-60">
+          <canvas id="telemetryChart"></canvas>
+        </div>
+      </div>
+
+      <!-- AI Diagnostic Box -->
+      <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4">
+        <div class="flex justify-between items-center">
+          <div>
+            <span class="text-xs uppercase font-bold text-sky-400">AI Diagnostic & RUL Assessment</span>
+            <h4 id="modal-pred-issue" class="text-base font-bold text-white mt-0.5">Spindle Bearing Degradation</h4>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400">Estimated RUL</span>
+            <p id="modal-pred-rul" class="text-lg font-extrabold text-amber-400">42 Hours</p>
+          </div>
+        </div>
+
+        <!-- SHAP Bars Container -->
+        <div id="modal-shap-container" class="space-y-2">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Prescriptive Recommendations -->
+        <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+          <p class="text-xs uppercase font-bold text-slate-300 mb-2">Prescriptive Maintenance Recommendations</p>
+          <ul id="modal-recomms" class="text-xs text-slate-400 space-y-1 list-disc list-inside">
+            <!-- Populated via JS -->
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button onclick="closeMachineDetail()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Close</button>
+        <button onclick="createTicketFromModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white flex items-center gap-2">
+          <i class="fa-solid fa-wrench"></i> Create Maintenance Work Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAULT INJECTION MODAL (For Academic Viva & Demonstration) -->
+  <div id="fault-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 space-y-5">
+      <div class="flex justify-between items-start">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Interactive Fault Injector</h3>
+            <p class="text-xs text-slate-400">Trigger live anomaly for testing & viva presentation</p>
+          </div>
+        </div>
+        <button onclick="closeFaultModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1 font-medium">Select Target Machine</label>
+          <select id="fault-target-machine" class="w-full bg-slate-950 border border-slate-800 text-slate-200 rounded-xl p-2.5 outline-none focus:border-sky-500">
+            <option value="CNC-001">CNC-001 (Currently Healthy)</option>
+            <option value="CNC-002" selected>CNC-002 (Lathe - Degrading)</option>
+            <option value="Motor-003">Motor-003 (Induction Motor)</option>
+            <option value="Pump-004">Pump-004 (Hydraulic)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1 font-medium">Simulated Fault Type</label>
+          <select id="fault-type" class="w-full bg-slate-950 border border-slate-800 text-slate-200 rounded-xl p-2.5 outline-none focus:border-sky-500">
+            <option value="bearing">Spindle Bearing Degradation (High Vib + Temp)</option>
+            <option value="thermal">Thermal Overload / Coolant Cutoff</option>
+            <option value="electrical">Motor Winding Overcurrent</option>
+            <option value="recover">Recover Machine (Return to Healthy Baseline)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeFaultModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl">Cancel</button>
+        <button onclick="executeFaultInjection()" class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2">
+          <i class="fa-solid fa-bolt"></i> Inject Scenario
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="demo_api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
