@@ -226,6 +226,8 @@ function switchTab(tabId) {
     }
   } else if (tabId === 'reports') {
     generateShiftReportData();
+  } else if (tabId === 'iot' && typeof fetchIotDevices === 'function') {
+    fetchIotDevices();
   }
 }
 
