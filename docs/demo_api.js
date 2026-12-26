@@ -98,7 +98,39 @@
         priority: "HIGH", status: "PENDING", estimated_cost: 320.0
       }
     ],
-    nextWoNum: 103
+    nextWoNum: 103,
+    devices: [
+      {
+        device_id: "ESP32-CNC-001", name: "ESP32 CNC Bay-A Sensor Node",
+        hardware: "ESP32 DevKit V1 (30-Pin)", machine_code: "CNC-001",
+        protocol: "Wi-Fi HTTP + USB Serial", ip_address: "192.168.1.140",
+        firmware: "v2.1.0-cps", rssi_dbm: -54, voltage: 3.31, interval_sec: 2.5,
+        sensors: ["MPU-6050", "DS18B20", "ACS712", "LM393"],
+        status: "ONLINE", packet_count: 142, last_seen: nowIso(),
+        actuators: { cooling_fan: false, estop: false, buzzer: false, status_led: true },
+        pending_commands: []
+      },
+      {
+        device_id: "ESP32-MTR-003", name: "ESP32 Induction Motor Node",
+        hardware: "ESP32 DevKit V1 (38-Pin)", machine_code: "Motor-003",
+        protocol: "Wi-Fi HTTP REST", ip_address: "192.168.1.144",
+        firmware: "v2.1.0-cps", rssi_dbm: -62, voltage: 3.28, interval_sec: 2.0,
+        sensors: ["MPU-6050", "DS18B20", "ACS712"],
+        status: "ONLINE", packet_count: 318, last_seen: nowIso(),
+        actuators: { cooling_fan: true, estop: false, buzzer: true, status_led: true },
+        pending_commands: []
+      },
+      {
+        device_id: "JAVA-GW-01", name: "Java 21 Industrial PLC Gateway",
+        hardware: "x64 Edge Server (OpenJDK 21)", machine_code: "CNC-002",
+        protocol: "Modbus TCP → HTTP JSON", ip_address: "127.0.0.1",
+        firmware: "java-edge-1.4", rssi_dbm: -40, voltage: 5.0, interval_sec: 2.5,
+        sensors: ["PLC-Vib", "PLC-Temp", "PLC-Curr", "PLC-RPM"],
+        status: "STANDBY", packet_count: 88, last_seen: nowIso(),
+        actuators: { cooling_fan: false, estop: false, buzzer: false, status_led: true },
+        pending_commands: []
+      }
+    ]
   };
 
   function computePrediction(m) {
@@ -304,6 +336,30 @@
         m.history.push({ ...m.latest_reading });
         if (m.history.length > 30) m.history.shift();
         const pred = computePrediction(m);
+        let pendingCmds = [];
+        if (body.device_id) {
+          let dev = state.devices.find((d) => d.device_id === body.device_id);
+          if (!dev) {
+            dev = {
+              device_id: body.device_id, name: `Auto-Discovered ${body.device_id}`,
+              hardware: "ESP32 / IoT Edge Node", machine_code: m.machine_code,
+              protocol: "USB Serial / HTTP", ip_address: "Live Link",
+              firmware: "v2.1.0-cps", rssi_dbm: body.rssi_dbm || -55, voltage: body.voltage || 3.3,
+              interval_sec: 2.5, sensors: ["MPU-6050", "DS18B20", "ACS712", "LM393"],
+              status: "ONLINE", packet_count: 0, last_seen: nowIso(),
+              actuators: { cooling_fan: false, estop: false, buzzer: false, status_led: true },
+              pending_commands: []
+            };
+            state.devices.push(dev);
+          }
+          dev.status = "ONLINE";
+          dev.packet_count = (dev.packet_count || 0) + 1;
+          dev.last_seen = nowIso();
+          if (body.rssi_dbm !== undefined) dev.rssi_dbm = body.rssi_dbm;
+          if (body.voltage !== undefined) dev.voltage = body.voltage;
+          pendingCmds = [...(dev.pending_commands || [])];
+          dev.pending_commands = [];
+        }
         if (m.status !== "HEALTHY") {
           state.alerts.unshift({
             id: "al-" + Date.now(),
@@ -315,7 +371,7 @@
             triggered_at: nowIso()
           });
         }
-        return jsonResponse({ status: "INGESTED", machine_status: m.status, health_score: pred.health_score, predicted_issue: pred.predicted_failure_type });
+        return jsonResponse({ status: "INGESTED", machine_status: m.status, health_score: pred.health_score, predicted_issue: pred.predicted_failure_type, commands: pendingCmds });
       }
       return jsonResponse({ detail: "Machine not found" }, 404);
     }
@@ -384,6 +440,45 @@
           `Show healthy baseline for CNC-001`
         ]
       });
+    }
+
+    // 9. IoT Devices Registry & 2-Way Actuator Commands
+    if (path === "/iot/devices" && method === "GET") {
+      return jsonResponse(state.devices);
+    }
+    if (path === "/iot/devices" && method === "POST") {
+      const did = (body.device_id || "ESP32-NEW").trim().toUpperCase().replace(/\s+/g, "-");
+      const dev = {
+        device_id: did, name: body.name || did,
+        hardware: body.hardware || "ESP32 DevKit V1",
+        machine_code: body.machine_code || "CNC-001",
+        protocol: body.protocol || "Wi-Fi HTTP + USB Serial",
+        ip_address: "Pending Wi-Fi", firmware: "v2.1.0-cps",
+        rssi_dbm: -55, voltage: 3.3, interval_sec: 2.5,
+        sensors: body.sensors || ["MPU-6050", "DS18B20", "ACS712", "LM393"],
+        status: "ONLINE", packet_count: 0, last_seen: nowIso(),
+        actuators: { cooling_fan: false, estop: false, buzzer: false, status_led: true },
+        pending_commands: []
+      };
+      const existingIdx = state.devices.findIndex((d) => d.device_id === did);
+      if (existingIdx >= 0) state.devices[existingIdx] = dev;
+      else state.devices.push(dev);
+      return jsonResponse(dev, 201);
+    }
+    const devCmdMatch = path.match(/^\/iot\/devices\/([^/]+)\/command$/);
+    if (devCmdMatch && method === "POST") {
+      const dev = state.devices.find((d) => d.device_id === decodeURIComponent(devCmdMatch[1]));
+      if (!dev) return jsonResponse({ detail: "Device not found" }, 404);
+      dev.actuators[body.actuator] = !!body.state;
+      const cmdStr = `CMD:${String(body.actuator || "").toUpperCase()}=${body.state ? "ON" : "OFF"}`;
+      dev.pending_commands.push(cmdStr);
+      return jsonResponse({ status: "queued", device_id: dev.device_id, command: cmdStr, actuators: dev.actuators });
+    }
+    const devDelMatch = path.match(/^\/iot\/devices\/([^/]+)$/);
+    if (devDelMatch && method === "DELETE") {
+      const id = decodeURIComponent(devDelMatch[1]);
+      state.devices = state.devices.filter((d) => d.device_id !== id);
+      return jsonResponse({ status: "deleted", device_id: id });
     }
 
     return jsonResponse({ status: "demo-ok" });
