@@ -58,6 +58,24 @@ unsigned long lastSendTime = 0;
 // Status LED (Built-in Blue LED on ESP32 is GPIO 2)
 #define STATUS_LED      2
 
+// 2-Way Remote Actuator Outputs (Relay Module + Active Buzzer)
+#define RELAY_FAN_PIN   26
+#define BUZZER_PIN      25
+
+// Unique device identifier displayed in the FactoryMind AI IoT Hub
+const char* DEVICE_ID   = "ESP32-CNC-001";
+
+void applyActuatorCommand(const String& cmd) {
+  if (cmd.indexOf("COOLING_FAN=ON") >= 0)  { digitalWrite(RELAY_FAN_PIN, HIGH); Serial.println("[ACTUATOR] Cooling Fan Relay -> ON"); }
+  if (cmd.indexOf("COOLING_FAN=OFF") >= 0) { digitalWrite(RELAY_FAN_PIN, LOW);  Serial.println("[ACTUATOR] Cooling Fan Relay -> OFF"); }
+  if (cmd.indexOf("BUZZER=ON") >= 0)       { digitalWrite(BUZZER_PIN, HIGH);    Serial.println("[ACTUATOR] Alarm Buzzer -> ON"); }
+  if (cmd.indexOf("BUZZER=OFF") >= 0)      { digitalWrite(BUZZER_PIN, LOW);     Serial.println("[ACTUATOR] Alarm Buzzer -> OFF"); }
+  if (cmd.indexOf("STATUS_LED=ON") >= 0)   { digitalWrite(STATUS_LED, HIGH);    Serial.println("[ACTUATOR] Status LED -> ON"); }
+  if (cmd.indexOf("STATUS_LED=OFF") >= 0)  { digitalWrite(STATUS_LED, LOW);     Serial.println("[ACTUATOR] Status LED -> OFF"); }
+  if (cmd.indexOf("ESTOP=ON") >= 0)        { digitalWrite(RELAY_FAN_PIN, LOW); digitalWrite(BUZZER_PIN, HIGH); Serial.println("[ESTOP] Emergency Stop Engaged!"); }
+  if (cmd.indexOf("ESTOP=OFF") >= 0)       { digitalWrite(BUZZER_PIN, LOW); Serial.println("[ESTOP] Emergency Stop Reset."); }
+}
+
 // -----------------------------------------------------------------------------
 // 3. GLOBAL SENSOR STATE & INTERRUPTS
 // -----------------------------------------------------------------------------
@@ -182,15 +200,20 @@ void connectWiFi() {
 void setup() {
   Serial.begin(115200);
   pinMode(STATUS_LED, OUTPUT);
+  pinMode(RELAY_FAN_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
   pinMode(CURRENT_PIN, INPUT);
   pinMode(TEMP_PIN, INPUT);
   pinMode(RPM_PIN, INPUT_PULLUP);
+  digitalWrite(RELAY_FAN_PIN, LOW);
+  digitalWrite(BUZZER_PIN, LOW);
 
   attachInterrupt(digitalPinToInterrupt(RPM_PIN), rpmInterruptHandler, FALLING);
 
   Serial.println("=================================================");
   Serial.println("  FactoryMind AI — ESP32 Industrial IoT Node     ");
   Serial.println("  TKIET Warananagar | SY MCA Major Project       ");
+  Serial.println("  2-Way Mode: Wi-Fi HTTP + Web Serial USB Ready  ");
   Serial.println("=================================================");
 
   initMPU6050();
@@ -198,9 +221,13 @@ void setup() {
 }
 
 void loop() {
-  // Reconnect Wi-Fi if dropped
-  if (WiFi.status() != WL_CONNECTED) {
-    connectWiFi();
+  // Handle instant 2-way commands sent from the FactoryMind AI Web Serial Hub
+  while (Serial.available() > 0) {
+    String incoming = Serial.readStringUntil('\n');
+    incoming.trim();
+    if (incoming.startsWith("CMD:")) {
+      applyActuatorCommand(incoming);
+    }
   }
 
   unsigned long currentMillis = millis();
@@ -216,7 +243,8 @@ void loop() {
     float pressure_bar  = 5.8;
 
     // 2. Build JSON Payload matching FastAPI TelemetryIngest Schema
-    StaticJsonDocument<256> doc;
+    StaticJsonDocument<320> doc;
+    doc["device_id"]      = DEVICE_ID;
     doc["machine_code"]   = MACHINE_CODE;
     doc["temperature"]    = temperature;
     doc["vibration_rms"]  = vibration_rms;
@@ -224,14 +252,16 @@ void loop() {
     doc["current_amp"]    = current_amp;
     doc["rpm"]            = rpm;
     doc["pressure_bar"]   = pressure_bar;
+    doc["rssi_dbm"]       = WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : -58;
+    doc["voltage"]        = 3.30;
 
     String jsonString;
     serializeJson(doc, jsonString);
 
-    Serial.print("\n[IoT Outbound] Sending: ");
+    // Pure single-line JSON output so Chrome/Edge Web Serial parses it directly!
     Serial.println(jsonString);
 
-    // 3. HTTP POST to FactoryMind AI Server
+    // 3. HTTP POST to FactoryMind AI Server (when Wi-Fi is connected)
     if (WiFi.status() == WL_CONNECTED) {
       HTTPClient http;
       http.begin(SERVER_URL);
@@ -241,8 +271,13 @@ void loop() {
 
       if (httpResponseCode == 200) {
         String response = http.getString();
-        Serial.print("[HTTP 200 OK] Response: ");
+        Serial.print("[HTTP 200 OK] ");
         Serial.println(response);
+
+        // Execute any 2-way relay/actuator commands returned by the dashboard
+        if (response.indexOf("CMD:") >= 0) {
+          applyActuatorCommand(response);
+        }
 
         // Blink LED to indicate successful transmission & AI inference
         digitalWrite(STATUS_LED, LOW);
